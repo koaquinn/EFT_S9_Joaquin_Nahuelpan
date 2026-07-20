@@ -1,0 +1,85 @@
+_format_version: "3.0"
+
+services:
+  - name: bff-hospital
+    url: http://bff-hospital:8090
+    routes:
+      - name: bff
+        paths:
+          - /api/bff
+        strip_path: false
+
+  - name: productor-signos
+    url: http://productor-signos:8081
+    routes:
+      - name: signos
+        paths:
+          - /api/signos
+        strip_path: false
+
+  - name: productor-resumen
+    url: http://productor-resumen:8082
+    routes:
+      - name: resumen
+        paths:
+          - /api/resumen
+        strip_path: false
+
+  - name: consumidor-oracle
+    url: http://consumidor-oracle:8083
+    routes:
+      - name: colas
+        paths:
+          - /colas
+        strip_path: true
+
+  - name: consumidor-json
+    url: http://consumidor-json:8084
+    routes:
+      - name: json
+        paths:
+          - /api/json
+        strip_path: false
+
+  - name: productor-senales
+    url: http://productor-senales:8091
+    routes:
+      - name: senales
+        paths:
+          - /api/senales
+        strip_path: false
+
+  - name: procesador-senales
+    url: http://procesador-senales:8092
+    routes:
+      - name: procesador
+        paths:
+          - /api/procesador
+        strip_path: false
+
+  - name: servicio-alertas
+    url: http://servicio-alertas:8093
+    routes:
+      - name: stream
+        paths:
+          - /stream
+        strip_path: true
+
+plugins:
+  - name: cors
+    config:
+      origins:
+        - http://localhost:8088
+        - http://localhost:4200
+      methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Authorization
+        - Content-Type
+      credentials: true
+      max_age: 3600

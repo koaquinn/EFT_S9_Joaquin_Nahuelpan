@@ -1,0 +1,23 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: productor-senales
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        spring.json.add.type.headers: false
+
+app:
+  topic-senales: senales_vitales
+  intervalo-ms: ${APP_INTERVALO_MS:1000}
+  probabilidad-anomalia: ${APP_PROBABILIDAD_ANOMALIA:0.15}
+
+logging:
+  level:
+    com.hospital.senales: INFO

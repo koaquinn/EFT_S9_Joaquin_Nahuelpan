@@ -1,0 +1,37 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: bff-hospital
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://localhost:8180/realms/hospital/protocol/openid-connect/certs}
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:hospital}
+    password: ${SPRING_RABBITMQ_PASSWORD:hospital123}
+    virtual-host: /
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        spring.json.add.type.headers: false
+
+app:
+  exchange: hospital.signos
+  topic-senales: senales_vitales
+  url-consumidor-oracle: ${URL_CONSUMIDOR_ORACLE:http://localhost:8083}
+  url-servicio-alertas: ${URL_SERVICIO_ALERTAS:http://localhost:8093}
+  url-procesador: ${URL_PROCESADOR:http://localhost:8092}
+  url-productor-senales: ${URL_PRODUCTOR_SENALES:http://localhost:8091}
+
+logging:
+  level:
+    com.hospital.bff: INFO

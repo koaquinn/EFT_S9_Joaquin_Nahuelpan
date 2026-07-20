@@ -1,0 +1,76 @@
+<section class="tarjetas">
+  <article class="tarjeta">
+    <span class="valor">{{ alertas.length }}</span>
+    <span class="etiqueta">Alertas registradas</span>
+  </article>
+  <article class="tarjeta">
+    <span class="valor">{{ stats.senalesProcesadas }}</span>
+    <span class="etiqueta">Lecturas de pacientes procesadas</span>
+  </article>
+  <article class="tarjeta">
+    <span class="valor">{{ stats.alertasDetectadas }}</span>
+    <span class="etiqueta">Valores anormales detectados</span>
+  </article>
+  <article class="tarjeta simulador" [class.encendido]="simulador.activo">
+    <span class="valor">{{ simulador.activo ? 'ACTIVO' : 'DETENIDO' }}</span>
+    <span class="etiqueta">Monitoreo automatico de dispositivos ({{ simulador.totalPublicadas }} lecturas)</span>
+    <button class="btn secundario" (click)="alternarSimulador()">
+      {{ simulador.activo ? 'Detener' : 'Iniciar' }}
+    </button>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-cabecera">
+    <h2>Alertas medicas</h2>
+    <div class="acciones">
+      <input class="campo" type="text" placeholder="Filtrar por paciente (PAC-001)"
+             [(ngModel)]="filtroPaciente" (keyup.enter)="refrescar()" />
+      <button class="btn" (click)="refrescar()">Actualizar</button>
+    </div>
+  </div>
+
+  @if (error) {
+    <p class="mensaje-error">{{ error }}</p>
+  }
+  @if (cargando) {
+    <p class="mensaje-info">Cargando alertas...</p>
+  }
+
+  @if (!cargando && alertas.length === 0 && !error) {
+    <p class="mensaje-info">No hay alertas registradas.</p>
+  }
+
+  @if (alertas.length > 0) {
+    <div class="tabla-envoltura">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Paciente</th>
+            <th>Anomalia</th>
+            <th>Signo vital</th>
+            <th>Valor</th>
+            <th>Severidad</th>
+            <th>Fecha/Hora</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (alerta of alertas; track alerta.id) {
+            <tr>
+              <td>{{ alerta.id }}</td>
+              <td class="paciente">{{ alerta.pacienteId }}</td>
+              <td>{{ alerta.tipoAnomalia || 'NO_CLASIFICADA' }}</td>
+              <td>{{ alerta.tipoSigno }}</td>
+              <td>{{ alerta.valor }} {{ alerta.unidad }}</td>
+              <td><span [class]="claseSeveridad(alerta.severidad)">{{ alerta.severidad }}</span></td>
+              <td>{{ alerta.fechaHora | date: 'dd-MM-yyyy HH:mm:ss' }}</td>
+              <td><button class="btn peligro" (click)="eliminar(alerta)">Eliminar</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -1,0 +1,50 @@
+server:
+  port: 8092
+
+spring:
+  application:
+    name: procesador-senales
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    consumer:
+      group-id: procesador-senales
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: com.hospital.procesador.model.SenalVitalMessage
+        spring.json.use.type.headers: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        spring.json.add.type.headers: false
+
+app:
+  topic-senales: senales_vitales
+  topic-alertas: alertas
+  umbrales:
+    FRECUENCIA_CARDIACA:
+      min: 60
+      max: 100
+      unidad: lpm
+      anomalia-alta: TAQUICARDIA
+      anomalia-baja: BRADICARDIA
+    PRESION_SISTOLICA:
+      min: 90
+      max: 140
+      unidad: mmHg
+      anomalia-alta: HIPERTENSION
+      anomalia-baja: HIPOTENSION
+    TEMPERATURA:
+      min: 36.0
+      max: 37.5
+      unidad: "C"
+      anomalia-alta: FIEBRE
+      anomalia-baja: HIPOTERMIA
+
+logging:
+  level:
+    com.hospital.procesador: INFO

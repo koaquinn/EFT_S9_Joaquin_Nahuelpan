@@ -1,0 +1,65 @@
+.paneles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 22px;
+}
+
+.panel-form {
+  background: #fff;
+  border-radius: 14px;
+  padding: 26px 28px;
+  box-shadow: 0 2px 10px rgba(7, 59, 65, 0.08);
+}
+
+.panel-form h2 {
+  margin: 0 0 6px;
+  color: #073b41;
+  font-size: 1.15rem;
+}
+
+.descripcion {
+  color: #5b6b6d;
+  font-size: 0.86rem;
+  margin-bottom: 20px;
+}
+
+.descripcion code {
+  background: #eef6f7;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fila-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.fila-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #073b41;
+}
+
+.btn {
+  align-self: flex-start;
+}

@@ -1,0 +1,58 @@
+<section class="panel-form">
+  <h2>Monitor de senales vitales</h2>
+  <p class="descripcion">
+    Registra una nueva lectura de signos vitales del paciente. El sistema la evaluara
+    al instante y, si detecta valores fuera del rango normal, generara una alerta
+    automaticamente en el panel.
+  </p>
+
+  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <div class="fila">
+      <div class="grupo">
+        <label for="pacienteId">Identificador del paciente</label>
+        <input id="pacienteId" type="text" formControlName="pacienteId" placeholder="PAC-001"
+               [class.invalido]="campoInvalido('pacienteId')" />
+        @if (campoInvalido('pacienteId')) {
+          <span class="ayuda-error">
+            @if (form.get('pacienteId')?.errors?.['required']) { El identificador es obligatorio. }
+            @if (form.get('pacienteId')?.errors?.['pattern']) { Formato invalido: usa PAC- seguido de al menos 3 digitos (ej: PAC-001). }
+          </span>
+        }
+      </div>
+
+      <div class="grupo">
+        <label for="tipoSigno">Signo vital</label>
+        <select id="tipoSigno" formControlName="tipoSigno">
+          @for (t of tipos; track t.valor) {
+            <option [value]="t.valor">{{ t.etiqueta }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="grupo">
+        <label for="valor">Valor ({{ tipoSeleccionado.unidad }})</label>
+        <input id="valor" type="number" formControlName="valor" step="0.1"
+               [class.invalido]="campoInvalido('valor')" />
+        @if (campoInvalido('valor')) {
+          <span class="ayuda-error">
+            @if (form.get('valor')?.errors?.['required']) { El valor es obligatorio. }
+            @if (form.get('valor')?.errors?.['min'] || form.get('valor')?.errors?.['max']) {
+              Debe estar entre {{ tipoSeleccionado.min }} y {{ tipoSeleccionado.max }} {{ tipoSeleccionado.unidad }}.
+            }
+          </span>
+        }
+      </div>
+    </div>
+
+    <button class="btn" type="submit" [disabled]="enviando">
+      {{ enviando ? 'Registrando...' : 'Registrar lectura' }}
+    </button>
+  </form>
+
+  @if (resultado) {
+    <p class="mensaje-exito">{{ resultado }}</p>
+  }
+  @if (error) {
+    <p class="mensaje-error">{{ error }}</p>
+  }
+</section>

@@ -1,0 +1,231 @@
+{
+  "info": {
+    "name": "VitalWatch EFT - DSY2206",
+    "description": "Pruebas del sistema integrado: Keycloak (IDaaS), Kong (API Manager), BFF con Spring Security, colas RabbitMQ y streaming Kafka. Ejecutar primero 'Obtener token' - el token se guarda automaticamente en la variable de coleccion.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "kong", "value": "http://localhost:8000" },
+    { "key": "keycloak", "value": "http://localhost:8180" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticacion (Keycloak IDaaS)",
+      "item": [
+        {
+          "name": "Obtener token (doctor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('token', data.access_token);",
+                  "pm.test('Token recibido', () => pm.expect(data.access_token).to.be.a('string'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "client_id", "value": "frontend-hospital" },
+                { "key": "grant_type", "value": "password" },
+                { "key": "username", "value": "doctor" },
+                { "key": "password", "value": "doctor123" }
+              ]
+            },
+            "url": "{{keycloak}}/realms/hospital/protocol/openid-connect/token"
+          }
+        },
+        {
+          "name": "Perfil del usuario autenticado (BFF /me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{kong}}/api/bff/me"
+          }
+        },
+        {
+          "name": "Sin token -> 401 (Spring Security)",
+          "request": {
+            "method": "GET",
+            "url": "{{kong}}/api/bff/alertas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. BFF - CRUD de alertas (via Kong)",
+      "item": [
+        {
+          "name": "GET alertas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{kong}}/api/bff/alertas"
+          }
+        },
+        {
+          "name": "GET alertas por paciente",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{kong}}/api/bff/alertas?pacienteId=PAC-001"
+          }
+        },
+        {
+          "name": "POST crear alerta",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pacienteId\": \"PAC-500\",\n  \"tipoSigno\": \"SPO2\",\n  \"valor\": 84,\n  \"unidad\": \"%\",\n  \"umbralMin\": 90,\n  \"umbralMax\": 100,\n  \"severidad\": \"ALTA\",\n  \"mensaje\": \"Alerta creada desde Postman\"\n}"
+            },
+            "url": "{{kong}}/api/bff/alertas"
+          }
+        },
+        {
+          "name": "PUT actualizar alerta",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pacienteId\": \"PAC-500\",\n  \"tipoSigno\": \"SPO2\",\n  \"valor\": 84,\n  \"unidad\": \"%\",\n  \"umbralMin\": 90,\n  \"umbralMax\": 100,\n  \"severidad\": \"CONTROLADA\",\n  \"mensaje\": \"Paciente estabilizado\"\n}"
+            },
+            "url": "{{kong}}/api/bff/alertas/1"
+          }
+        },
+        {
+          "name": "DELETE eliminar alerta",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{kong}}/api/bff/alertas/2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. BFF - Funciones de cola (RabbitMQ)",
+      "item": [
+        {
+          "name": "Funcion 1: publicar alerta en cola",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pacienteId\": \"PAC-700\",\n  \"tipoSigno\": \"FRECUENCIA_CARDIACA\",\n  \"valor\": 162,\n  \"unidad\": \"lpm\",\n  \"umbralMin\": 60,\n  \"umbralMax\": 100,\n  \"severidad\": \"CRITICA\",\n  \"mensaje\": \"Taquicardia notificada manualmente\"\n}"
+            },
+            "url": "{{kong}}/api/bff/colas/alertas"
+          }
+        },
+        {
+          "name": "Funcion 2: publicar resumen en cola",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pacienteId\": \"PAC-700\",\n  \"tipoSigno\": \"FRECUENCIA_CARDIACA\",\n  \"valorPromedio\": 88.5,\n  \"valorMinimo\": 61,\n  \"valorMaximo\": 130,\n  \"muestras\": 12\n}"
+            },
+            "url": "{{kong}}/api/bff/colas/resumenes"
+          }
+        },
+        {
+          "name": "Ver resumenes persistidos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{kong}}/api/bff/resumenes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. BFF - Streaming (Kafka)",
+      "item": [
+        {
+          "name": "Publicar senal en stream",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pacienteId\": \"PAC-800\",\n  \"tipoSigno\": \"TEMPERATURA\",\n  \"valor\": 39.8,\n  \"unidad\": \"C\"\n}"
+            },
+            "url": "{{kong}}/api/bff/stream/senales"
+          }
+        },
+        {
+          "name": "Estadisticas del procesador",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{kong}}/api/bff/stream/estadisticas"
+          }
+        },
+        {
+          "name": "Estado del simulador",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{kong}}/api/bff/stream/simulador/estado"
+          }
+        },
+        {
+          "name": "Iniciar simulador",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{kong}}/api/bff/stream/simulador/iniciar"
+          }
+        },
+        {
+          "name": "Detener simulador",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{kong}}/api/bff/stream/simulador/detener"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. API Manager (Kong Admin)",
+      "item": [
+        {
+          "name": "Servicios registrados",
+          "request": { "method": "GET", "url": "http://localhost:8001/services" }
+        },
+        {
+          "name": "Rutas registradas",
+          "request": { "method": "GET", "url": "http://localhost:8001/routes" }
+        }
+      ]
+    }
+  ]
+}

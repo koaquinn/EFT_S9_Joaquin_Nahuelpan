@@ -1,0 +1,131 @@
+<div class="paneles">
+  <section class="panel-form">
+    <h2>Notificar alerta manual</h2>
+    <p class="descripcion">
+      Notifica una alerta observada directamente por el personal medico. Quedara
+      registrada en el historial del paciente y en los archivos de auditoria del hospital.
+    </p>
+
+    <form [formGroup]="formAlerta" (ngSubmit)="enviarAlerta()" novalidate>
+      <div class="grupo">
+        <label>Paciente</label>
+        <input type="text" formControlName="pacienteId" placeholder="PAC-001"
+               [class.invalido]="invalido(formAlerta, 'pacienteId')" />
+        @if (invalido(formAlerta, 'pacienteId')) {
+          <span class="ayuda-error">Formato requerido: PAC-XXX (ej: PAC-001).</span>
+        }
+      </div>
+
+      <div class="fila-2">
+        <div class="grupo">
+          <label>Signo vital</label>
+          <select formControlName="tipoSigno">
+            @for (t of tipos; track t.valor) {
+              <option [value]="t.valor">{{ t.etiqueta }}</option>
+            }
+          </select>
+        </div>
+        <div class="grupo">
+          <label>Valor ({{ unidadDe(formAlerta) }})</label>
+          <input type="number" formControlName="valor" step="0.1"
+                 [class.invalido]="invalido(formAlerta, 'valor')" />
+          @if (invalido(formAlerta, 'valor')) {
+            <span class="ayuda-error">Valor obligatorio (entre 0 y 500).</span>
+          }
+        </div>
+      </div>
+
+      <div class="grupo">
+        <label>Severidad</label>
+        <select formControlName="severidad">
+          @for (s of severidades; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="grupo">
+        <label>Mensaje clinico</label>
+        <textarea formControlName="mensaje" rows="3"
+                  placeholder="Describe la situacion del paciente (min. 10 caracteres)"
+                  [class.invalido]="invalido(formAlerta, 'mensaje')"></textarea>
+        @if (invalido(formAlerta, 'mensaje')) {
+          <span class="ayuda-error">Obligatorio, entre 10 y 200 caracteres.</span>
+        }
+      </div>
+
+      <button class="btn" type="submit">Notificar alerta</button>
+    </form>
+
+    @if (msgAlerta) {
+      <p class="mensaje-exito">{{ msgAlerta }}</p>
+    }
+    @if (errAlerta) {
+      <p class="mensaje-error">{{ errAlerta }}</p>
+    }
+  </section>
+
+  <section class="panel-form">
+    <h2>Registrar resumen historico</h2>
+    <p class="descripcion">
+      Registra un resumen del periodo de observacion del paciente (promedio, minimos y
+      maximos) para su historial clinico.
+    </p>
+
+    <form [formGroup]="formResumen" (ngSubmit)="enviarResumen()" novalidate>
+      <div class="grupo">
+        <label>Paciente</label>
+        <input type="text" formControlName="pacienteId" placeholder="PAC-002"
+               [class.invalido]="invalido(formResumen, 'pacienteId')" />
+        @if (invalido(formResumen, 'pacienteId')) {
+          <span class="ayuda-error">Formato requerido: PAC-XXX (ej: PAC-002).</span>
+        }
+      </div>
+
+      <div class="grupo">
+        <label>Signo vital</label>
+        <select formControlName="tipoSigno">
+          @for (t of tipos; track t.valor) {
+            <option [value]="t.valor">{{ t.etiqueta }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="fila-3">
+        <div class="grupo">
+          <label>Promedio</label>
+          <input type="number" formControlName="valorPromedio" step="0.1"
+                 [class.invalido]="invalido(formResumen, 'valorPromedio')" />
+        </div>
+        <div class="grupo">
+          <label>Minimo</label>
+          <input type="number" formControlName="valorMinimo" step="0.1"
+                 [class.invalido]="invalido(formResumen, 'valorMinimo')" />
+        </div>
+        <div class="grupo">
+          <label>Maximo</label>
+          <input type="number" formControlName="valorMaximo" step="0.1"
+                 [class.invalido]="invalido(formResumen, 'valorMaximo')" />
+        </div>
+      </div>
+
+      <div class="grupo">
+        <label>Cantidad de muestras</label>
+        <input type="number" formControlName="muestras"
+               [class.invalido]="invalido(formResumen, 'muestras')" />
+        @if (invalido(formResumen, 'muestras')) {
+          <span class="ayuda-error">Obligatorio, entre 1 y 1000.</span>
+        }
+      </div>
+
+      <button class="btn" type="submit">Guardar resumen</button>
+    </form>
+
+    @if (msgResumen) {
+      <p class="mensaje-exito">{{ msgResumen }}</p>
+    }
+    @if (errResumen) {
+      <p class="mensaje-error">{{ errResumen }}</p>
+    }
+  </section>
+</div>

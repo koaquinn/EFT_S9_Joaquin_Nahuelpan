@@ -1,0 +1,111 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: #f2f7f8;
+  color: #223436;
+}
+
+.campo,
+input,
+select,
+textarea {
+  padding: 9px 12px;
+  border: 1px solid #c6d8da;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  background: #fff;
+  color: #223436;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #0e7c86;
+  box-shadow: 0 0 0 3px rgba(14, 124, 134, 0.15);
+}
+
+input.invalido,
+select.invalido,
+textarea.invalido {
+  border-color: #c0392b;
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.12);
+}
+
+.btn {
+  background: #0e7c86;
+  color: #fff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn:hover {
+  background: #0b636b;
+}
+
+.btn:disabled {
+  background: #9fb9bc;
+  cursor: not-allowed;
+}
+
+.btn.secundario {
+  background: #073b41;
+}
+
+.btn.secundario:hover {
+  background: #0a4d55;
+}
+
+.btn.peligro {
+  background: #fdecea;
+  color: #c0392b;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.btn.peligro:hover {
+  background: #c0392b;
+  color: #fff;
+}
+
+.ayuda-error {
+  color: #c0392b;
+  font-size: 0.76rem;
+}
+
+.mensaje-exito {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #eafaf1;
+  color: #1e8449;
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+.mensaje-error {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #fdecea;
+  color: #c0392b;
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+.mensaje-info {
+  padding: 12px 16px;
+  background: #eef6f7;
+  color: #5b6b6d;
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
